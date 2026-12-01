@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreatorFlow OAuth</title>
+
+    <meta name="theme-color" content="#101827">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+            background: #1d2939;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #60a5fa;
+        }
+
+        h2 {
+            margin-top: 24px;
+        }
+
+        #status {
+            color: #cbd5e1;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .small {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="logo">CreatorFlow</div>
+
+    <h2>Google Authorization</h2>
+
+    <p id="status">
+        Checking authorization response...
+    </p>
+
+    <button id="returnButton" style="display:none;">
+        Return to CreatorFlow
+    </button>
+
+    <p class="small">
+        Secure authorization callback page.
+        Do not share access tokens.
+    </p>
+
+</div>
+
+<script>
+(function () {
+
+    const status = document.getElementById("status");
+    const returnButton = document.getElementById("returnButton");
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const error = params.get("error");
+    const code = params.get("code");
+    const state = params.get("state");
+
+    if (error) {
+
+        status.textContent =
+            "Google authorization failed: " + error;
+
+        return;
+
+    }
+
+    if (code) {
+
+        status.textContent =
+            "Authorization response received. Return to CreatorFlow.";
+
+        returnButton.style.display = "block";
+
+        returnButton.onclick = function () {
+
+            window.location.href =
+                "com.creatorflow.app:/oauth2redirect";
+
+        };
+
+        return;
+
+    }
+
+    status.textContent =
+        "CreatorFlow OAuth callback is active. No authorization response received.";
+
+})();
+</script>
+
+</body>
+</html>
