@@ -1,141 +1,183 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreatorFlow OAuth</title>
-    <meta name="theme-color" content="#101827">
+
+    <title>CreatorFlow - Google Authorization</title>
+
+    <meta name="theme-color" content="#101522">
 
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
             min-height: 100vh;
+            padding: 24px;
             display: flex;
-            justify-content: center;
             align-items: center;
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background: #101827;
-            color: white;
+            justify-content: center;
+            background: #101522;
+            color: #f2f4fa;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
         .card {
             width: 100%;
             max-width: 420px;
-            padding: 28px;
-            background: #1d2939;
-            border-radius: 20px;
+            padding: 30px 24px;
+            border-radius: 18px;
+            background: #1e293b;
             text-align: center;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
         }
 
         .logo {
-            font-size: 28px;
-            font-weight: bold;
+            margin-bottom: 22px;
             color: #60a5fa;
+            font-size: 21px;
+            font-weight: 700;
         }
 
-        h2 { margin-top: 24px; }
+        h2 {
+            margin: 0 0 16px;
+            font-size: 19px;
+        }
 
         #status {
+            min-height: 42px;
+            margin: 0 0 22px;
             color: #cbd5e1;
+            font-size: 13px;
             line-height: 1.6;
-            overflow-wrap: anywhere;
         }
 
         button {
+            display: none;
             width: 100%;
-            margin-top: 18px;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
+            padding: 15px;
+            border: 0;
+            border-radius: 9px;
             background: #2563eb;
             color: white;
-            font-size: 16px;
-            font-weight: bold;
+            font-size: 14px;
+            font-weight: 700;
             cursor: pointer;
+        }
+
+        button:active {
+            opacity: 0.85;
         }
 
         .small {
             margin-top: 20px;
-            font-size: 12px;
             color: #94a3b8;
+            font-size: 10px;
+            line-height: 1.5;
         }
     </style>
 </head>
 
 <body>
-<div class="card">
-    <div class="logo">CreatorFlow</div>
 
-    <h2>Google Authorization</h2>
+    <main class="card">
 
-    <p id="status">Checking authorization response...</p>
+        <div class="logo">CreatorFlow</div>
 
-    <button id="returnButton" style="display:none;">
-        Return to CreatorFlow
-    </button>
+        <h2>Google Authorization</h2>
 
-    <p class="small">
-        Secure authorization callback page.
-        Do not share authorization codes or tokens.
-    </p>
-</div>
+        <p id="status">
+            Checking authorization response...
+        </p>
 
-<script>
-(function () {
-    const status = document.getElementById("status");
-    const returnButton = document.getElementById("returnButton");
+        <button id="returnButton" type="button">
+            Return to CreatorFlow
+        </button>
 
-    const params = new URLSearchParams(window.location.search);
+        <p class="small">
+            Authorization callback page.
+            Do not share authorization codes or tokens.
+        </p>
 
-    const code = params.get("code");
-    const state = params.get("state");
-    const error = params.get("error");
-    const errorDescription = params.get("error_description");
+    </main>
 
-    const callback = new URL("com.creatorflow.app:/oauth2redirect");
+    <script>
+    (function () {
+        "use strict";
 
-    if (code && state) {
-        callback.searchParams.set("code", code);
-        callback.searchParams.set("state", state);
+        const status = document.getElementById("status");
+        const returnButton = document.getElementById("returnButton");
 
-        status.textContent =
-            "Google authorization response received. Return to CreatorFlow.";
+        const incoming = new URLSearchParams(
+            window.location.search
+        );
 
-    } else if (error) {
-        callback.searchParams.set("error", error);
+        const code = incoming.get("code");
+        const state = incoming.get("state");
+        const error = incoming.get("error");
+        const errorDescription = incoming.get("error_description");
 
-        if (state) {
-            callback.searchParams.set("state", state);
+        function returnToApp(parameters) {
+            const callbackUrl =
+                "com.creatorflow.app:/oauth2redirect?" +
+                parameters.toString();
+
+            returnButton.textContent = "Return to CreatorFlow";
+            returnButton.style.display = "block";
+
+            returnButton.onclick = function () {
+                window.location.href = callbackUrl;
+            };
         }
 
-        if (errorDescription) {
-            callback.searchParams.set(
-                "error_description",
-                errorDescription
-            );
+        if (code && state) {
+
+            const forwarded = new URLSearchParams();
+
+            forwarded.set("code", code);
+            forwarded.set("state", state);
+
+            status.textContent =
+                "Authorization response received. State included. Return to CreatorFlow.";
+
+            returnToApp(forwarded);
+            return;
+        }
+
+        if (error) {
+
+            const forwarded = new URLSearchParams();
+
+            forwarded.set("error", error);
+
+            if (state) {
+                forwarded.set("state", state);
+            }
+
+            if (errorDescription) {
+                forwarded.set(
+                    "error_description",
+                    errorDescription
+                );
+            }
+
+            status.textContent =
+                "Google authorization failed: " + error;
+
+            returnToApp(forwarded);
+            return;
         }
 
         status.textContent =
-            "Google authorization failed: " + error;
+            "Authorization response is incomplete. State received: " +
+            (state ? "Yes" : "No") + ".";
 
-    } else {
-        status.textContent =
-            "No authorization response received.";
+    })();
+    </script>
 
-        return;
-    }
-
-    returnButton.style.display = "block";
-
-    returnButton.onclick = function () {
-        window.location.href = callback.toString();
-    };
-})();
-</script>
 </body>
 </html>
