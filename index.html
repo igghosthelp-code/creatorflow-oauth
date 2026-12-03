@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>CreatorFlow - Google Authorization</title>
-
     <meta name="theme-color" content="#101522">
 
     <style>
@@ -83,9 +81,7 @@
 </head>
 
 <body>
-
     <main class="card">
-
         <div class="logo">CreatorFlow</div>
 
         <h2>Google Authorization</h2>
@@ -102,7 +98,6 @@
             Authorization callback page.
             Do not share authorization codes or tokens.
         </p>
-
     </main>
 
     <script>
@@ -135,7 +130,6 @@
         }
 
         if (code && state) {
-
             const forwarded = new URLSearchParams();
 
             forwarded.set("code", code);
@@ -149,7 +143,6 @@
         }
 
         if (error) {
-
             const forwarded = new URLSearchParams();
 
             forwarded.set("error", error);
@@ -178,6 +171,5 @@
 
     })();
     </script>
-
 </body>
 </html>
